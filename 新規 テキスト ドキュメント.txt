@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>コーヒードリップタイマー</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="timer-container">
+        <h1>Drip Timer</h1>
+        
+        <div id="timer" class="timer-display">00:00</div>
+        
+        <div class="info-display">
+            <div class="info-box">
+                <span class="label">Total Water</span>
+                <span id="total-water" class="value">0 g</span>
+            </div>
+            <div class="info-box">
+                <span class="label">Target</span>
+                <span id="target-water" class="value">50 g</span>
+            </div>
+        </div>
+
+        <div class="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+        
+        <div id="instruction" class="instruction-display">
+            準備ができたらスタート
+        </div>
+        
+        <div class="controls">
+            <button id="start-stop-btn">スタート</button>
+            <button id="reset-btn">リセット</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

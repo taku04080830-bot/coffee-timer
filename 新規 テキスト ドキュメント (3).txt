@@ -1,0 +1,101 @@
+// --- レシピデータ (ここを編集してお好みのレシピに変更できます) ---
+const recipe = {
+  beanWeight: 20, // 豆の量(g)
+  totalTime: 210, // 合計時間(秒) 3分30秒
+  steps: [
+    { time: 0,   targetWater: 50,  instruction: "蒸らし: 50gのお湯を注ぐ" },
+    { time: 45,  targetWater: 120, instruction: "1投目: 合計120gになるまで注ぐ" },
+    { time: 90,  targetWater: 180, instruction: "2投目: 合計180gになるまで注ぐ" },
+    { time: 135, targetWater: 240, instruction: "3投目: 合計240gになるまで注ぐ" },
+    { time: 180, targetWater: 300, instruction: "4投目: 合計300gになるまで注ぐ" },
+    { time: 210, targetWater: 300, instruction: "完了！素晴らしい一杯をどうぞ" }
+  ]
+};
+
+// --- アプリのロジック (ここから下は変更不要です) ---
+const timerDisplay = document.getElementById('timer');
+const instructionDisplay = document.getElementById('instruction');
+const totalWaterDisplay = document.getElementById('total-water');
+const targetWaterDisplay = document.getElementById('target-water');
+const progressBar = document.getElementById('progress-bar');
+const startStopBtn = document.getElementById('start-stop-btn');
+const resetBtn = document.getElementById('reset-btn');
+
+let timer = null;
+let elapsedTime = 0;
+let isRunning = false;
+let currentStepIndex = 0;
+
+function formatTime(seconds) {
+    const min = Math.floor(seconds / 60);
+    const sec = seconds % 60;
+    return `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+}
+
+function updateDisplay() {
+    timerDisplay.textContent = formatTime(elapsedTime);
+    
+    // Find the current step
+    let step = recipe.steps[currentStepIndex];
+    if (currentStepIndex + 1 < recipe.steps.length && elapsedTime >= recipe.steps[currentStepIndex + 1].time) {
+        currentStepIndex++;
+        step = recipe.steps[currentStepIndex];
+    }
+    
+    instructionDisplay.textContent = step.instruction;
+    targetWaterDisplay.textContent = `${step.targetWater} g`;
+    
+    const previousTarget = currentStepIndex > 0 ? recipe.steps[currentStepIndex-1].targetWater : 0;
+    totalWaterDisplay.textContent = `${previousTarget} g`;
+
+    const progressPercentage = (elapsedTime / recipe.totalTime) * 100;
+    progressBar.style.width = `${Math.min(progressPercentage, 100)}%`;
+}
+
+
+function startStopTimer() {
+    if (isRunning) {
+        // Stop timer
+        clearInterval(timer);
+        isRunning = false;
+        startStopBtn.textContent = '再開';
+        startStopBtn.classList.remove('stop');
+    } else {
+        // Start timer
+        isRunning = true;
+        startStopBtn.textContent = '停止';
+        startStopBtn.classList.add('stop');
+        timer = setInterval(() => {
+            elapsedTime++;
+            updateDisplay();
+            if (elapsedTime >= recipe.totalTime) {
+                clearInterval(timer);
+                isRunning = false;
+                startStopBtn.disabled = true;
+            }
+        }, 1000);
+    }
+}
+
+function resetTimer() {
+    clearInterval(timer);
+    isRunning = false;
+    elapsedTime = 0;
+    currentStepIndex = 0;
+    
+    startStopBtn.textContent = 'スタート';
+    startStopBtn.classList.remove('stop');
+    startStopBtn.disabled = false;
+    
+    updateDisplay();
+    instructionDisplay.textContent = "準備ができたらスタート";
+    totalWaterDisplay.textContent = "0 g";
+    progressBar.style.width = '0%';
+}
+
+// Event Listeners
+startStopBtn.addEventListener('click', startStopTimer);
+resetBtn.addEventListener('click', resetTimer);
+
+// Initial display setup
+window.onload = resetTimer;
